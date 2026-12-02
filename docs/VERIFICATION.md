@@ -2,6 +2,8 @@
 
 ## Automated checks
 
+- `npm audit --omit=dev` (recorded 2 Dec 2026; 2 vulns in Next/postcss chain, breaking major fix not forced)
+
 - `npm run lint`
 - `npm run typecheck`
 - `npm test`
