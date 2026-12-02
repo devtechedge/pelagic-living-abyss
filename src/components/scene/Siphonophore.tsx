@@ -7,7 +7,7 @@ import { seededRandom, range } from "@/lib/seeded";
 export function Siphonophore({ seed, bio, onSelect }: { seed: string; bio: number; onSelect: (id: string) => void }) {
   const group = useRef<THREE.Group>(null);
   const segments = 18;
-  const mats = useMemo(() => Array.from({ length: segments }, (_, i) => new THREE.MeshStandardMaterial({
+  const mats = useMemo(() => Array.from({ length: segments }, () => new THREE.MeshStandardMaterial({
     color: "#9a8cff",
     emissive: "#7a6cff",
     emissiveIntensity: 0.8,

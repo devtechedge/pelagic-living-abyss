@@ -1,6 +1,5 @@
  "use client";
 import { useMemo } from "react";
-import * as THREE from "three";
 import { seededRandom, range } from "@/lib/seeded";
 
 export function RockFormations({ seed }: { seed: string }) {

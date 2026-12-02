@@ -2,7 +2,7 @@
 
 import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ComponentRef } from "react";
 import * as THREE from "three";
 import { CAMERA_PRESETS, FOCUS_TARGETS } from "@/lib/config";
 import { useAppStore } from "@/lib/store";
@@ -26,7 +26,7 @@ import { ShrimpSwarm } from "./ShrimpSwarm";
 import { CoralGarden } from "./CoralGarden";
 
 function CameraRig() {
-  const controls = useRef<any>(null);
+  const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   const preset = useAppStore((s) => s.preset);
   const mode = useAppStore((s) => s.cameraMode);
   const selectedId = useAppStore((s) => s.selectedId);
@@ -168,8 +168,6 @@ export function AbyssScene() {
 
   const rand = seededRandom(seed + "-light");
   const tint = rand() > 0.5 ? "#9fdfff" : "#88e0ff";
-  const warmTint = rand() > 0.5 ? "#ffbf6e" : "#ffc87a";
-  const warm = lighting === "expedition" ? 1 : 0.4;
   const cool = lighting === "survey" ? 1.4 : 0.8;
 
   return (
