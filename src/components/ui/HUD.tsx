@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useAppStore } from "@/lib/store";
 import { CAMERA_PRESETS } from "@/lib/config";
 import { FieldGuidePanel } from "./FieldGuidePanel";
+import { ThemeToggle } from "./ThemeToggle";
 
 function Slider({ label, value, min, max, step, onChange, testId }: { label: string; value: number; min: number; max: number; step: number; onChange: (v:number)=>void; testId: string }) {
   return (
@@ -68,7 +69,9 @@ export function HUD() {
             <span>Mode <span className="text-[var(--text)]">{cameraMode}</span></span>
           </div>
         </div>
-        <div className="panel rounded-xl px-4 py-3 text-right">
+        <div className="flex items-start gap-2">
+          <ThemeToggle />
+          <div className="panel rounded-xl px-4 py-3 text-right">
           <p className="label">Objectives</p>
           <p className="mt-1 text-sm"><span className="text-[var(--cyan)]">{doneCount}</span><span className="text-[var(--muted)]"> / 3</span></p>
           <div className="mt-2 text-[11px] text-[var(--muted)] space-y-0.5 text-left">
@@ -77,6 +80,7 @@ export function HUD() {
             <div className={objectives.specimen?"text-[var(--cyan)]":""}>{objectives.specimen?"●":"○"} Log a specimen</div>
           </div>
           {allDone && <p className="mt-2 text-[11px] text-[var(--amber)]">Expedition complete</p>}
+        </div>
         </div>
       </div>
 

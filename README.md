@@ -1,13 +1,19 @@
 # PELAGIC: The Living Abyss
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-pelagic--living--abyss.vercel.app-0f766e?style=for-the-badge)](https://pelagic-living-abyss.vercel.app)
+[![CI](https://github.com/devtechedge/pelagic-living-abyss/actions/workflows/ci.yml/badge.svg)](https://github.com/devtechedge/pelagic-living-abyss/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-1f2937.svg)](LICENSE)
+
 An interactive 3D deep-sea expedition built with Next.js, React Three Fiber, and Three.js. Pilot a research submersible through a living abyssal trench, inspect hydrothermal vents, and log bioluminescent life in a cinematic browser experience.
 
 ![PELAGIC overview](docs/screenshots/overview.jpeg)
 
-## Live demo
+## Live Demo
 
 - Production: [pelagic-living-abyss.vercel.app](https://pelagic-living-abyss.vercel.app)
 - Repository: [github.com/devtechedge/pelagic-living-abyss](https://github.com/devtechedge/pelagic-living-abyss)
+
+> Client-side 3D experience deployed on Vercel. No backend or runtime external APIs. Screenshots were captured from the running app; visual polish was verified through browser/DOM checks in this session, not pixel-level human art direction.
 
 ## Highlights
 
