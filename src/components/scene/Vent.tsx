@@ -4,20 +4,20 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { seededRandom, range } from "@/lib/seeded";
 
-export function Vent({ onSelect }: { onSelect: (id: string) => void }) {
+export function Vent({ seed, onSelect }: { seed: string; onSelect: (id: string) => void }) {
   const plume = useRef<THREE.Points>(null);
   const glow = useRef<THREE.PointLight>(null);
   const count = 320;
   const positions = useMemo(() => {
     const arr = new Float32Array(count * 3);
-    const rand = seededRandom("vent-plume-main");
+    const rand = seededRandom(seed + "-vent-plume");
     for (let i = 0; i < count; i++) {
       arr[i * 3] = range(rand, -0.35, 0.35);
       arr[i * 3 + 1] = range(rand, 0, 6);
       arr[i * 3 + 2] = range(rand, -0.35, 0.35);
     }
     return arr;
-  }, []);
+  }, [seed]);
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;

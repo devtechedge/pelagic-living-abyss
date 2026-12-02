@@ -22,28 +22,88 @@ import { Flora } from "./Flora";
 function CameraRig() {
   const controls = useRef<any>(null);
   const preset = useAppStore((s) => s.preset);
-  const { camera } = useThree();
+  const mode = useAppStore((s) => s.cameraMode);
+  const { camera, gl } = useThree();
   const target = useRef(new THREE.Vector3(0, 0, 0));
   const desiredPos = useRef(new THREE.Vector3(0, 7, 22));
   const desiredTarget = useRef(new THREE.Vector3(0, 0, 0));
+  const transitioning = useRef(true);
+  const lastPreset = useRef<string>("");
+  const keys = useRef<Record<string, boolean>>({});
+  const yaw = useRef(0);
+  const pitch = useRef(-0.15);
 
   useEffect(() => {
+    if (preset === lastPreset.current) return;
+    lastPreset.current = preset;
     const p = CAMERA_PRESETS.find((x) => x.id === preset) ?? CAMERA_PRESETS[0];
     desiredPos.current.set(...p.position);
     desiredTarget.current.set(...p.target);
+    transitioning.current = true;
   }, [preset]);
 
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = true; };
+    const up = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = false; };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
+  }, []);
+
+  useEffect(() => {
+    if (mode === "submersible") {
+      const dir = new THREE.Vector3();
+      camera.getWorldDirection(dir);
+      yaw.current = Math.atan2(dir.x, dir.z);
+      pitch.current = Math.asin(THREE.MathUtils.clamp(dir.y, -0.99, 0.99));
+      transitioning.current = false;
+    } else {
+      transitioning.current = true;
+      desiredPos.current.copy(camera.position);
+      desiredTarget.current.copy(target.current);
+    }
+  }, [mode, camera]);
+
   useFrame((_, delta) => {
-    const d = Math.min(delta * 2.0, 1);
+    if (mode === "submersible") {
+      const speed = 4 * delta;
+      const k = keys.current;
+      if (k["arrowleft"]) yaw.current += delta * 1.2;
+      if (k["arrowright"]) yaw.current -= delta * 1.2;
+      if (k["arrowup"]) pitch.current += delta * 0.8;
+      if (k["arrowdown"]) pitch.current -= delta * 0.8;
+      pitch.current = THREE.MathUtils.clamp(pitch.current, -1.0, 1.0);
+      const forward = new THREE.Vector3(Math.sin(yaw.current) * Math.cos(pitch.current), Math.sin(pitch.current), Math.cos(yaw.current) * Math.cos(pitch.current)).normalize();
+      const right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+      if (k["w"]) camera.position.addScaledVector(forward, speed);
+      if (k["s"]) camera.position.addScaledVector(forward, -speed);
+      if (k["a"]) camera.position.addScaledVector(right, -speed);
+      if (k["d"]) camera.position.addScaledVector(right, speed);
+      if (k["q"] || k[" "]) camera.position.y += speed * 0.7;
+      if (k["e"] || k["shift"]) camera.position.y -= speed * 0.7;
+      camera.position.x = THREE.MathUtils.clamp(camera.position.x, -45, 45);
+      camera.position.y = THREE.MathUtils.clamp(camera.position.y, -6, 12);
+      camera.position.z = THREE.MathUtils.clamp(camera.position.z, -50, 30);
+      const look = camera.position.clone().add(forward);
+      camera.lookAt(look);
+      target.current.copy(look);
+      return;
+    }
+
+    if (!transitioning.current) return;
+    const d = Math.min(delta * 2.2, 1);
     camera.position.lerp(desiredPos.current, d);
     target.current.lerp(desiredTarget.current, d);
     if (controls.current) {
       controls.current.target.copy(target.current);
       controls.current.update();
     }
+    if (camera.position.distanceTo(desiredPos.current) < 0.05 && target.current.distanceTo(desiredTarget.current) < 0.05) {
+      transitioning.current = false;
+    }
   });
 
-  return <OrbitControls ref={controls} enableDamping dampingFactor={0.08} maxPolarAngle={Math.PI * 0.495} minDistance={3} maxDistance={60} makeDefault />;
+  return mode === "orbit" ? <OrbitControls ref={controls} enableDamping dampingFactor={0.08} maxPolarAngle={Math.PI * 0.495} minDistance={3} maxDistance={60} makeDefault onStart={() => { transitioning.current = false; }} /> : null;
 }
 
 function SonarRing() {
@@ -103,7 +163,7 @@ export function AbyssScene() {
       <Station onSelect={onSelect} />
       <Submersible onSelect={onSelect} />
       <Drone onSelect={onSelect} />
-      <Vent onSelect={onSelect} />
+      <Vent seed={seed} onSelect={onSelect} />
       <JellyfishField seed={seed} density={organismDensity} bio={bioluminescence} onSelect={onSelect} />
       <Siphonophore seed={seed} bio={bioluminescence} onSelect={onSelect} />
       <FishSchool seed={seed} density={organismDensity} />
