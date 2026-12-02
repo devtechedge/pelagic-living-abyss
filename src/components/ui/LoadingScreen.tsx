@@ -1,6 +1,7 @@
 "use client";
 
 import { useAppStore } from "@/lib/store";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function LoadingScreen() {
   const loading = useAppStore((s) => s.loading);
@@ -9,6 +10,7 @@ export function LoadingScreen() {
 
   return (
     <div className="overlay flex items-center justify-center bg-[rgba(1,5,11,0.55)] backdrop-blur-sm">
+      <div className="absolute top-4 right-4 md:top-5 md:right-5"><ThemeToggle /></div>
       <div className="panel max-w-xl rounded-2xl px-8 py-10 text-center mx-4">
         <p className="label mb-4">Pelagic Expedition / 3,800 m below surface</p>
         <h1 className="text-4xl md:text-5xl font-semibold tracking-tight mb-4" style={{ fontFamily: "var(--font-body)" }}>
