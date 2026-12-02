@@ -6,7 +6,7 @@ An interactive 3D deep-sea expedition built with Next.js, React Three Fiber, and
 
 ## Live demo
 
-- Production: [pelagic-living-abyss.vercel.app](https://pelagic-living-abyss.vercel.app) (update after deploy)
+- Production: [pelagic-living-abyss.vercel.app](https://pelagic-living-abyss.vercel.app)
 - Repository: [github.com/devtechedge/pelagic-living-abyss](https://github.com/devtechedge/pelagic-living-abyss)
 
 ## Highlights
