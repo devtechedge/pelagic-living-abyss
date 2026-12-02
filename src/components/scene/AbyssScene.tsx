@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { CAMERA_PRESETS, FOCUS_TARGETS } from "@/lib/config";
 import { useAppStore } from "@/lib/store";
+import { seededRandom } from "@/lib/seeded";
 import { Seabed } from "./Seabed";
 import { RockFormations } from "./RockFormations";
 import { Station } from "./Station";
@@ -19,6 +20,8 @@ import { Siphonophore } from "./Siphonophore";
 import { Leviathan } from "./Leviathan";
 import { Flora } from "./Flora";
 import { TrenchWall } from "./TrenchWall";
+import { Bubbles } from "./Bubbles";
+import { Anemones } from "./Anemones";
 
 function CameraRig() {
   const controls = useRef<any>(null);
@@ -156,6 +159,9 @@ export function AbyssScene() {
     if (id === "jellyfish" || id === "siphonophore" || id === "leviathan") markObjective("specimen");
   };
 
+  const rand = seededRandom(seed + "-light");
+  const tint = rand() > 0.5 ? "#9fdfff" : "#88e0ff";
+  const warmTint = rand() > 0.5 ? "#ffbf6e" : "#ffc87a";
   const warm = lighting === "expedition" ? 1 : 0.4;
   const cool = lighting === "survey" ? 1.4 : 0.8;
 
@@ -165,7 +171,7 @@ export function AbyssScene() {
       <CameraRig />
       <ambientLight intensity={0.18 + bioluminescence * 0.04} color="#7ec8e3" />
       <hemisphereLight args={["#4aa8c4", "#02070c", 0.4 * cool]} />
-      <directionalLight position={[-14, 20, 12]} intensity={1.0 * cool} color="#9fdfff" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
+      <directionalLight position={[-14, 20, 12]} intensity={1.0 * cool} color={tint} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
       <pointLight position={[0, 10, 0]} intensity={0.35} distance={70} color="#6ac6ff" />
 
       <Seabed />
@@ -180,6 +186,8 @@ export function AbyssScene() {
       <Siphonophore seed={seed} bio={bioluminescence} onSelect={onSelect} />
       <FishSchool seed={seed} density={organismDensity} />
       <Leviathan onSelect={onSelect} />
+      <Anemones seed={seed} bio={bioluminescence} />
+      <Bubbles seed={seed} />
       <MarineSnow seed={seed} density={organismDensity} visibility={visibility} />
       <SonarRing />
 
