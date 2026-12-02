@@ -16,9 +16,24 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://pelagic-living-abyss.vercel.app"),
   title: "PELAGIC: The Living Abyss",
   description: "An interactive 3D deep-sea expedition into a living abyssal trench, built with Next.js and Three.js.",
   icons: { icon: "/favicon.svg" },
+  openGraph: {
+    title: "PELAGIC: The Living Abyss",
+    description: "An interactive 3D deep-sea expedition into a living abyssal trench.",
+    url: "https://pelagic-living-abyss.vercel.app",
+    siteName: "PELAGIC",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PELAGIC: The Living Abyss",
+    description: "An interactive 3D deep-sea expedition into a living abyssal trench.",
+    images: ["/opengraph-image"],
+  },
 };
 
 export const viewport: Viewport = {
