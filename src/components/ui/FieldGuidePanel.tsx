@@ -14,7 +14,7 @@ export function FieldGuidePanel() {
     setSelectedId(id);
     if (id === "vent") markObjective("vent");
     if (id === "station") markObjective("station");
-    if (id === "jellyfish" || id === "siphonophore" || id === "leviathan" || id === "tube-worms") markObjective("specimen");
+    if (["jellyfish","siphonophore","leviathan","tube-worms","shrimp","coral-garden"].includes(id)) markObjective("specimen");
   };
   return (
     <div className="panel absolute right-4 md:right-5 top-20 md:top-24 bottom-24 md:bottom-5 w-[calc(100%-2rem)] md:w-80 rounded-xl overflow-hidden flex flex-col max-h-[60vh] md:max-h-none">

@@ -22,6 +22,8 @@ import { Flora } from "./Flora";
 import { TrenchWall } from "./TrenchWall";
 import { Bubbles } from "./Bubbles";
 import { Anemones } from "./Anemones";
+import { ShrimpSwarm } from "./ShrimpSwarm";
+import { CoralGarden } from "./CoralGarden";
 
 function CameraRig() {
   const controls = useRef<any>(null);
@@ -161,7 +163,7 @@ export function AbyssScene() {
     setSelectedId(id);
     if (id === "vent") markObjective("vent");
     if (id === "station") markObjective("station");
-    if (id === "jellyfish" || id === "siphonophore" || id === "leviathan") markObjective("specimen");
+    if (["jellyfish","siphonophore","leviathan","tube-worms","shrimp","coral-garden"].includes(id)) markObjective("specimen");
   };
 
   const rand = seededRandom(seed + "-light");
@@ -192,6 +194,8 @@ export function AbyssScene() {
       <FishSchool seed={seed} density={organismDensity} />
       <Leviathan onSelect={onSelect} />
       <Anemones seed={seed} bio={bioluminescence} />
+      <CoralGarden seed={seed} bio={bioluminescence} onSelect={onSelect} />
+      <ShrimpSwarm seed={seed} density={organismDensity} onSelect={onSelect} />
       <Bubbles seed={seed} />
       <MarineSnow seed={seed} density={organismDensity} visibility={visibility} />
       <SonarRing />
