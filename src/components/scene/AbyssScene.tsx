@@ -123,22 +123,27 @@ function CameraRig() {
 function SonarRing() {
   const sonarAt = useAppStore((s) => s.sonarPulseAt);
   const ref = useRef<THREE.Mesh>(null);
+  const light = useRef<THREE.PointLight>(null);
   useFrame(() => {
     if (!ref.current) return;
-    if (!sonarAt) { ref.current.visible = false; return; }
+    if (!sonarAt) { ref.current.visible = false; if (light.current) light.current.intensity = 0; return; }
     const t = (performance.now() / 1000) - sonarAt;
-    if (t > 3.5) { ref.current.visible = false; return; }
+    if (t > 3.5) { ref.current.visible = false; if (light.current) light.current.intensity = 0; return; }
     ref.current.visible = true;
     const s = 0.5 + t * 8;
     ref.current.scale.set(s, s, s);
     const mat = ref.current.material as THREE.MeshBasicMaterial;
     mat.opacity = Math.max(0, 0.35 * (1 - t / 3.5));
+    if (light.current) light.current.intensity = Math.max(0, 18 * (1 - t / 2.5));
   });
   return (
-    <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]} position={[0, -2, 0]} visible={false}>
-      <ringGeometry args={[0.95, 1, 64]} />
-      <meshBasicMaterial color="#74dce0" transparent opacity={0.35} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} depthWrite={false} />
-    </mesh>
+    <group>
+      <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]} position={[0, -2, 0]} visible={false}>
+        <ringGeometry args={[0.95, 1, 64]} />
+        <meshBasicMaterial color="#74dce0" transparent opacity={0.35} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} depthWrite={false} />
+      </mesh>
+      <pointLight ref={light} position={[0, -1, 0]} intensity={0} distance={30} color="#74dce0" />
+    </group>
   );
 }
 
