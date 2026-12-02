@@ -32,5 +32,7 @@ export const FOCUS_TARGETS: Record<string, { position: [number, number, number];
   jellyfish: { position: [2, 2.5, 8], target: [0, 1.5, 0] },
   siphonophore: { position: [6, 3, 0], target: [4, 1.2, -5] },
   "tube-worms": { position: [10, -1.0, 1], target: [8, -2.8, -3] },
+  shrimp: { position: [10, -0.5, 2], target: [8, -2.5, -2] },
+  "coral-garden": { position: [4, 0.5, 8], target: [0, -3.5, -2] },
   leviathan: { position: [-18, 4, -35], target: [-30, 2, -55] },
 };
