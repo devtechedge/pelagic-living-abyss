@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAppStore } from "@/lib/store";
 import { CAMERA_PRESETS } from "@/lib/config";
 import { FieldGuidePanel } from "./FieldGuidePanel";
@@ -21,6 +21,8 @@ export function HUD() {
   const objectives = useAppStore((s) => s.objectives);
   const preset = useAppStore((s) => s.preset);
   const setPreset = useAppStore((s) => s.setPreset);
+  const cameraMode = useAppStore((s) => s.cameraMode);
+  const setCameraMode = useAppStore((s) => s.setCameraMode);
   const fieldGuideOpen = useAppStore((s) => s.fieldGuideOpen);
   const setFieldGuideOpen = useAppStore((s) => s.setFieldGuideOpen);
   const organismDensity = useAppStore((s) => s.organismDensity);
@@ -39,9 +41,12 @@ export function HUD() {
   const reset = useAppStore((s) => s.reset);
   const [copied, setCopied] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(true);
+  const [hint, setHint] = useState(true);
 
+  useEffect(() => { setHint(true); }, [started]);
   if (!started) return null;
   const doneCount = Object.values(objectives).filter(Boolean).length;
+  const allDone = doneCount === 3;
 
   const copySeed = async () => {
     try { await navigator.clipboard.writeText(seed); } catch { /* noop */ }
@@ -58,6 +63,10 @@ export function HUD() {
             <span className="text-[var(--text)] font-mono text-xs truncate">{seed}</span>
             <button data-testid="copy-seed" onClick={copySeed} className="text-[11px] text-[var(--cyan)] hover:underline shrink-0">{copied?"Copied":"Copy"}</button>
           </div>
+          <div className="mt-2 text-[11px] text-[var(--muted)] flex gap-3">
+            <span>Depth <span className="text-[var(--cyan)]">3,800 m</span></span>
+            <span>Mode <span className="text-[var(--text)]">{cameraMode}</span></span>
+          </div>
         </div>
         <div className="panel rounded-xl px-4 py-3 text-right">
           <p className="label">Objectives</p>
@@ -67,11 +76,12 @@ export function HUD() {
             <div className={objectives.vent?"text-[var(--cyan)]":""}>{objectives.vent?"●":"○"} Scan vent field</div>
             <div className={objectives.specimen?"text-[var(--cyan)]":""}>{objectives.specimen?"●":"○"} Log a specimen</div>
           </div>
+          {allDone && <p className="mt-2 text-[11px] text-[var(--amber)]">Expedition complete</p>}
         </div>
       </div>
 
       {depthOverlay && (
-        <div className="absolute left-4 md:left-5 top-24 panel rounded-xl px-3 py-3 w-40">
+        <div className="absolute left-4 md:left-5 top-[132px] panel rounded-xl px-3 py-3 w-40">
           <p className="label mb-2">Depth bands</p>
           <div className="space-y-1 text-xs text-[var(--muted)]">
             <div className="flex justify-between"><span>Station</span><span>3,760 m</span></div>
@@ -83,13 +93,13 @@ export function HUD() {
 
       <FieldGuidePanel />
 
-      <div className={`panel absolute left-4 md:left-5 ${depthOverlay?"top-[220px]":"top-24"} rounded-xl w-[calc(100%-2rem)] md:w-72 overflow-hidden`}>
+      <div className={`panel absolute left-4 md:left-5 ${depthOverlay?"top-[268px]":"top-[132px]"} rounded-xl w-[calc(100%-2rem)] md:w-72 overflow-hidden`}>
         <button className="w-full px-4 py-3 flex items-center justify-between border-b border-[var(--line)]" onClick={() => setControlsOpen(!controlsOpen)}>
           <span className="label">Controls</span>
           <span className="text-xs text-[var(--muted)]">{controlsOpen?"Hide":"Show"}</span>
         </button>
         {controlsOpen && (
-          <div className="p-4 space-y-4 max-h-[38vh] md:max-h-[50vh] overflow-auto">
+          <div className="p-4 space-y-4 max-h-[34vh] md:max-h-[46vh] overflow-auto">
             <div>
               <p className="text-[11px] text-[var(--muted)] mb-2">Camera presets</p>
               <div className="grid grid-cols-2 gap-1.5">
@@ -100,6 +110,12 @@ export function HUD() {
                   </button>
                 ))}
               </div>
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              <button data-testid="camera-mode" onClick={() => setCameraMode(cameraMode==="orbit"?"submersible":"orbit")}
+                className="px-2.5 py-1.5 rounded border border-[var(--line)] text-[11px] text-[var(--muted)] hover:text-[var(--text)]">Mode: {cameraMode}</button>
+              <button data-testid="camera-reset" onClick={() => { setCameraMode("orbit"); setPreset("overview"); }}
+                className="px-2.5 py-1.5 rounded border border-[var(--line)] text-[11px] text-[var(--muted)] hover:text-[var(--text)]">Camera reset</button>
             </div>
             <Slider label="Organism density" value={organismDensity} min={0} max={1.5} step={0.05} onChange={setOrganismDensity} testId="ctrl-density" />
             <Slider label="Bioluminescence" value={bioluminescence} min={0.2} max={2} step={0.05} onChange={setBioluminescence} testId="ctrl-bio" />
@@ -122,8 +138,15 @@ export function HUD() {
         )}
       </div>
 
+      {hint && (
+        <div className="absolute bottom-16 left-1/2 -translate-x-1/2 panel rounded-lg px-4 py-2 text-[11px] text-[var(--muted)] flex items-center gap-3">
+          <span>Drag to orbit · Scroll to zoom · Click objects to inspect · WASD in submersible mode</span>
+          <button className="text-[var(--cyan)] hover:underline" onClick={() => setHint(false)}>Dismiss</button>
+        </div>
+      )}
+
       <div className="absolute bottom-4 md:bottom-5 left-1/2 -translate-x-1/2 panel rounded-full px-4 py-2 text-[11px] text-[var(--muted)] flex gap-3 items-center">
-        <span>Drag to orbit</span><span className="opacity-40">·</span><span>Scroll to zoom</span><span className="opacity-40">·</span><span>Click objects to inspect</span>
+        <span>Drag orbit</span><span className="opacity-40">·</span><span>Scroll zoom</span><span className="opacity-40">·</span><span>Click to inspect</span>
       </div>
     </div>
   );
