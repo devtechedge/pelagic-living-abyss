@@ -65,16 +65,18 @@ export function Vent({ seed, onSelect }: { seed: string; onSelect: (id: string) 
         <pointsMaterial color="#72deff" size={0.075} transparent opacity={0.42} sizeAttenuation depthWrite={false} blending={THREE.AdditiveBlending} />
       </points>
       {/* Tube worm clusters near vent */}
-      {Array.from({ length: 18 }, (_, i) => {
-        const a = (i / 18) * Math.PI * 2;
-        const r = 1.1 + (i % 3) * 0.25;
-        return (
-          <mesh key={i} position={[Math.cos(a) * r, 0.35 + (i % 4) * 0.08, Math.sin(a) * r]} castShadow>
-            <cylinderGeometry args={[0.02, 0.03, 0.5 + (i % 5) * 0.08, 6]} />
-            <meshStandardMaterial color="#d8d0c0" roughness={0.75} />
-          </mesh>
-        );
-      })}
+      <group onClick={(e) => { e.stopPropagation(); onSelect("tube-worms"); }}>
+        {Array.from({ length: 18 }, (_, i) => {
+          const a = (i / 18) * Math.PI * 2;
+          const r = 1.1 + (i % 3) * 0.25;
+          return (
+            <mesh key={i} position={[Math.cos(a) * r, 0.35 + (i % 4) * 0.08, Math.sin(a) * r]} castShadow>
+              <cylinderGeometry args={[0.02, 0.03, 0.5 + (i % 5) * 0.08, 6]} />
+              <meshStandardMaterial color="#d8d0c0" roughness={0.75} />
+            </mesh>
+          );
+        })}
+      </group>
     </group>
   );
 }

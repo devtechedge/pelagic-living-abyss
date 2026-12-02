@@ -22,3 +22,15 @@ export const CAMERA_PRESETS = [
 ];
 
 export type CameraPresetId = typeof CAMERA_PRESETS[number]["id"];
+
+export const FOCUS_TARGETS: Record<string, { position: [number, number, number]; target: [number, number, number] }> = {
+  station: { position: [-10, 0.5, 8], target: [-7, -1.2, 0] },
+  submersible: { position: [2.5, 0.8, 10], target: [0.5, -0.7, 6] },
+  drone: { position: [-1.5, 0.5, 5], target: [-3.5, -1.2, 2.5] },
+  vent: { position: [11, 0.2, 3], target: [8, -1.8, -3] },
+  "trench-wall": { position: [-20, 1, 8], target: [-18, -2, -8] },
+  jellyfish: { position: [2, 2.5, 8], target: [0, 1.5, 0] },
+  siphonophore: { position: [6, 3, 0], target: [4, 1.2, -5] },
+  "tube-worms": { position: [10, -1.0, 1], target: [8, -2.8, -3] },
+  leviathan: { position: [-18, 4, -35], target: [-30, 2, -55] },
+};

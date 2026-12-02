@@ -4,7 +4,7 @@ import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { CAMERA_PRESETS } from "@/lib/config";
+import { CAMERA_PRESETS, FOCUS_TARGETS } from "@/lib/config";
 import { useAppStore } from "@/lib/store";
 import { Seabed } from "./Seabed";
 import { RockFormations } from "./RockFormations";
@@ -18,12 +18,14 @@ import { FishSchool } from "./FishSchool";
 import { Siphonophore } from "./Siphonophore";
 import { Leviathan } from "./Leviathan";
 import { Flora } from "./Flora";
+import { TrenchWall } from "./TrenchWall";
 
 function CameraRig() {
   const controls = useRef<any>(null);
   const preset = useAppStore((s) => s.preset);
   const mode = useAppStore((s) => s.cameraMode);
-  const { camera, gl } = useThree();
+  const selectedId = useAppStore((s) => s.selectedId);
+  const { camera } = useThree();
   const target = useRef(new THREE.Vector3(0, 0, 0));
   const desiredPos = useRef(new THREE.Vector3(0, 7, 22));
   const desiredTarget = useRef(new THREE.Vector3(0, 0, 0));
@@ -41,6 +43,15 @@ function CameraRig() {
     desiredTarget.current.set(...p.target);
     transitioning.current = true;
   }, [preset]);
+
+  useEffect(() => {
+    if (!selectedId || mode !== "orbit") return;
+    const f = FOCUS_TARGETS[selectedId];
+    if (!f) return;
+    desiredPos.current.set(...f.position);
+    desiredTarget.current.set(...f.target);
+    transitioning.current = true;
+  }, [selectedId, mode]);
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = true; };
@@ -159,6 +170,7 @@ export function AbyssScene() {
 
       <Seabed />
       <RockFormations seed={seed} />
+      <TrenchWall onSelect={onSelect} />
       <Flora seed={seed} />
       <Station onSelect={onSelect} />
       <Submersible onSelect={onSelect} />
