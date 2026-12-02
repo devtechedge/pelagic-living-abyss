@@ -145,6 +145,14 @@ export function HUD() {
         </div>
       )}
 
+      {allDone && (
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 panel rounded-2xl px-6 py-5 text-center max-w-sm">
+          <p className="label text-[var(--amber)] mb-2">Expedition complete</p>
+          <h2 className="text-xl font-semibold mb-2">All objectives logged</h2>
+          <p className="text-sm text-[var(--muted)] leading-6">You have surveyed the station, scanned the vent field, and recorded a specimen in the abyss.</p>
+        </div>
+      )}
+
       <div className="absolute bottom-4 md:bottom-5 left-1/2 -translate-x-1/2 panel rounded-full px-4 py-2 text-[11px] text-[var(--muted)] flex gap-3 items-center">
         <span>Drag orbit</span><span className="opacity-40">·</span><span>Scroll zoom</span><span className="opacity-40">·</span><span>Click to inspect</span>
       </div>
